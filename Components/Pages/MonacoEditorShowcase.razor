@@ -9,7 +9,7 @@
             <h1 class="h3 mb-1">Monaco Editor Showcase</h1>
             <p class="text-muted mb-0">Experiment with the Monaco editor component.</p>
         </div>
-        <div class="d-flex gap-2">
+        <div class="d-flex gap-3 align-items-end">
             <div>
                 <label class="form-label mb-1" for="monaco-language-select">Language</label>
                 <select id="monaco-language-select" class="form-select" style="min-width: 180px;" @bind="_selectedLanguage">
@@ -27,6 +27,12 @@
                     <option value="hc-black">High Contrast</option>
                 </select>
             </div>
+            <div class="form-check" style="padding-bottom: 8px;">
+                <input class="form-check-input" type="checkbox" id="monaco-wordwrap-toggle" @bind="_wordWrap">
+                <label class="form-check-label" for="monaco-wordwrap-toggle">
+                    Word Wrap
+                </label>
+            </div>
         </div>
     </div>
 
@@ -40,6 +46,7 @@
                     <MonacoHtmlEditor @bind-Value="_content"
                                       Language="@_selectedLanguage"
                                       Theme="@_selectedTheme"
+                                      WordWrap="_wordWrap"
                                       Height="450px"
                                       Class="d-flex flex-column"
                                       EditorClass="rounded border" />
@@ -73,6 +80,7 @@
 
     private string _selectedLanguage = "razor";
     private string _selectedTheme = "vs";
+    private bool _wordWrap = true;
 
     private readonly (string Label, string Value)[] _languageOptions = new[]
     {

@@ -26,6 +26,7 @@
     [Parameter] public string Theme { get; set; } = "vs";
     [Parameter] public bool ReadOnly { get; set; }
     [Parameter] public bool AutomaticLayout { get; set; } = true;
+    [Parameter] public bool WordWrap { get; set; } = true;
     [Parameter] public string? Class { get; set; }
     [Parameter] public string? EditorClass { get; set; }
     [Parameter(CaptureUnmatchedValues = true)] public Dictionary<string, object>? AdditionalAttributes { get; set; }
@@ -43,6 +44,7 @@
     private string _currentLanguage = "html";
     private string _currentTheme = "vs";
     private bool _currentReadOnly;
+    private bool _currentWordWrap = true;
     private bool _isInitialized;
     private bool _updatingFromJs;
 
@@ -50,6 +52,7 @@
     private bool _languageUpdatePending;
     private bool _themeUpdatePending;
     private bool _readOnlyUpdatePending;
+    private bool _wordWrapUpdatePending;
 
     private string BuildWrapperClass()
         => string.IsNullOrWhiteSpace(Class)
@@ -74,6 +77,7 @@
             _currentLanguage = normalizedLanguage;
             _currentTheme = normalizedTheme;
             _currentReadOnly = ReadOnly;
+            _currentWordWrap = WordWrap;
         }
         else
         {
@@ -99,6 +103,12 @@
             {
                 _currentReadOnly = ReadOnly;
                 _readOnlyUpdatePending = true;
+            }
+
+            if (_currentWordWrap != WordWrap)
+            {
+                _currentWordWrap = WordWrap;
+                _wordWrapUpdatePending = true;
             }
         }
 
@@ -126,7 +136,8 @@
                 language = _currentLanguage,
                 theme = _currentTheme,
                 readOnly = _currentReadOnly,
-                automaticLayout = AutomaticLayout
+                automaticLayout = AutomaticLayout,
+                wordWrap = _currentWordWrap
             };
 
             await _module.InvokeVoidAsync("initialize", _editorId, _editorElement, initOptions, _dotNetRef, _currentValue);
@@ -167,6 +178,12 @@
         {
             _readOnlyUpdatePending = false;
             await _module.InvokeVoidAsync("setReadOnly", _editorId, _currentReadOnly);
+        }
+
+        if (_wordWrapUpdatePending)
+        {
+            _wordWrapUpdatePending = false;
+            await _module.InvokeVoidAsync("setWordWrap", _editorId, _currentWordWrap);
         }
     }
 

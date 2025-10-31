@@ -112,7 +112,7 @@ export async function initialize(editorId, element, options, dotNetRef, initialV
         automaticLayout: options?.automaticLayout !== false,
         minimap: { enabled: false },
         scrollBeyondLastLine: false,
-        wordWrap: 'on',
+        wordWrap: options?.wordWrap ? 'on' : 'off',
         renderWhitespace: 'boundary',
         renderLineHighlight: 'line'
     };
@@ -200,6 +200,15 @@ export function setReadOnly(editorId, readOnly) {
     }
 
     instance.editor.updateOptions({ readOnly: !!readOnly });
+}
+
+export function setWordWrap(editorId, wordWrap) {
+    const instance = instances.get(editorId);
+    if (!instance) {
+        return;
+    }
+
+    instance.editor.updateOptions({ wordWrap: wordWrap ? 'on' : 'off' });
 }
 
 export function dispose(editorId) {
