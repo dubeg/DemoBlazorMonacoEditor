@@ -1,0 +1,86 @@
+@page "/monaco-editor-showcase"
+@rendermode InteractiveServer
+
+<PageTitle>Monaco Editor Showcase</PageTitle>
+
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h3 mb-1">Monaco Editor Showcase</h1>
+            <p class="text-muted mb-0">Experiment with the Monaco editor component.</p>
+        </div>
+        <div class="d-flex gap-2">
+            <div>
+                <label class="form-label mb-1" for="monaco-language-select">Language</label>
+                <select id="monaco-language-select" class="form-select" style="min-width: 180px;" @bind="_selectedLanguage">
+                    @foreach (var option in _languageOptions)
+                    {
+                        <option value="@option.Value">@option.Label</option>
+                    }
+                </select>
+            </div>
+            <div>
+                <label class="form-label mb-1" for="monaco-theme-select">Theme</label>
+                <select id="monaco-theme-select" class="form-select" style="min-width: 140px;" @bind="_selectedTheme">
+                    <option value="vs">Visual Studio (Light)</option>
+                    <option value="vs-dark">Visual Studio (Dark)</option>
+                    <option value="hc-black">High Contrast</option>
+                </select>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-xl-6">
+            <div class="card h-100">
+                <div class="card-header">
+                    <h5 class="mb-0">Editor</h5>
+                </div>
+                <div class="card-body">
+                    <MonacoHtmlEditor @bind-Value="_content"
+                                      Language="@_selectedLanguage"
+                                      Theme="@_selectedTheme"
+                                      Height="450px"
+                                      Class="d-flex flex-column"
+                                      EditorClass="rounded border" />
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-6">
+            <div class="card h-100">
+                <div class="card-header d-flex align-items-center justify-content-between">
+                    <h5 class="mb-0">Rendered Preview</h5>
+                    <small class="text-muted">Direct output of the current editor content</small>
+                </div>
+                <div class="card-body">
+                    <div class="border rounded p-3 bg-light" style="min-height: 200px; max-height: 400px; overflow: auto;">
+                        @((MarkupString)_content)
+                    </div>
+
+                    <div class="mt-4">
+                        <h6 class="text-uppercase text-muted fs-6">Raw Value</h6>
+                        <pre class="bg-body-tertiary border rounded p-3" style="max-height: 240px; overflow: auto;">@_content</pre>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    private string _content = "@using MyRazorNamespace\n<h1>Welcome to the MonacoHtmlEditor</h1>\n<p class=\"lead\">You can edit HTML, Razor, JSON, CSS, and more.</p>\n<ul>\n    <li>Supports Razor syntax highlighting via the HTML language service</li>\n    <li>Switch themes and languages on the fly</li>\n    <li>Two-way binding keeps your data model in sync</li>\n</ul>";
+
+    private string _selectedLanguage = "razor";
+    private string _selectedTheme = "vs";
+
+    private readonly (string Label, string Value)[] _languageOptions = new[]
+    {
+        ("Razor (HTML + C#)", "razor"),
+        ("HTML", "html"),
+        ("CSS", "css"),
+        ("JSON", "json"),
+        ("TypeScript / JavaScript", "typescript")
+    };
+}
+

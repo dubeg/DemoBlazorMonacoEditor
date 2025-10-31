@@ -1,0 +1,16 @@
+{
+  "name": "blazorsample",
+  "version": "1.0.0",
+  "description": "Blazor Sample Application",
+  "scripts": {
+    "build:monaco": "node ./Scripts/build-monaco.mjs",
+    "prebuild": "npm run build:monaco"
+  },
+  "devDependencies": {
+    "esbuild": "^0.24.0"
+  },
+  "dependencies": {
+    "monaco-editor": "^0.54.0"
+  }
+}
+
