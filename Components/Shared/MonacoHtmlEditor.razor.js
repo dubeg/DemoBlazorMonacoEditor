@@ -131,8 +131,14 @@ export async function initialize(editorId, element, options, dotNetRef, initialV
         monaco,
         hostElement: element,
         shadowRoot,
-        container
+        container,
+        completionProvider: null
     });
+
+    // Register completion provider for @Model IntelliSense
+    if (options?.modelProperties && Array.isArray(options.modelProperties)) {
+        registerModelCompletionProvider(editorId, options.modelProperties);
+    }
 }
 
 export function setValue(editorId, value) {
@@ -211,13 +217,87 @@ export function setWordWrap(editorId, wordWrap) {
     instance.editor.updateOptions({ wordWrap: wordWrap ? 'on' : 'off' });
 }
 
+export function setModelProperties(editorId, modelProperties) {
+    const instance = instances.get(editorId);
+    if (!instance) {
+        return;
+    }
+
+    // Dispose old completion provider if exists
+    if (instance.completionProvider) {
+        instance.completionProvider.dispose();
+        instance.completionProvider = null;
+    }
+
+    // Register new completion provider
+    if (modelProperties && Array.isArray(modelProperties)) {
+        registerModelCompletionProvider(editorId, modelProperties);
+    }
+}
+
+function registerModelCompletionProvider(editorId, modelProperties) {
+    const instance = instances.get(editorId);
+    if (!instance || !instance.monaco) {
+        return;
+    }
+
+    const monaco = instance.monaco;
+    const editor = instance.editor;
+    const model = editor.getModel();
+    if (!model) {
+        return;
+    }
+
+    const languageId = model.getLanguageId();
+
+    // Register completion provider
+    const completionProvider = monaco.languages.registerCompletionItemProvider(languageId, {
+        triggerCharacters: ['.'],
+        provideCompletionItems: (model, position) => {
+            const textUntilPosition = model.getValueInRange({
+                startLineNumber: position.lineNumber,
+                startColumn: 1,
+                endLineNumber: position.lineNumber,
+                endColumn: position.column
+            });
+
+            // Check if we're typing after @Model.
+            const match = textUntilPosition.match(/@Model\.(\w*)$/);
+            if (!match) {
+                return { suggestions: [] };
+            }
+
+            const word = model.getWordUntilPosition(position);
+            const range = {
+                startLineNumber: position.lineNumber,
+                endLineNumber: position.lineNumber,
+                startColumn: word.startColumn,
+                endColumn: word.endColumn
+            };
+
+            const suggestions = modelProperties.map(prop => ({
+                label: prop.name,
+                kind: monaco.languages.CompletionItemKind.Property,
+                documentation: prop.documentation || `${prop.type} ${prop.name}`,
+                detail: prop.type,
+                insertText: prop.name,
+                range: range
+            }));
+
+            return { suggestions };
+        }
+    });
+
+    instance.completionProvider = completionProvider;
+}
+
 export function dispose(editorId) {
     const instance = instances.get(editorId);
     if (!instance) {
         return;
     }
 
-    const { editor, subscription, resizeObserver, debounceHandle, hostElement } = instance;
+    const { editor, subscription, resizeObserver, debounceHandle, hostElement, completionProvider } = instance;
 
     if (debounceHandle) {
         clearTimeout(debounceHandle);
@@ -225,6 +305,7 @@ export function dispose(editorId) {
 
     subscription?.dispose?.();
     resizeObserver?.disconnect?.();
+    completionProvider?.dispose?.();
     editor?.dispose?.();
 
     if (hostElement?._monacoShadowRoot && hostElement?._monacoShadowContainer) {

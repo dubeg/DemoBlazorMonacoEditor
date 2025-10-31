@@ -1,4 +1,4 @@
-import{a as r}from"./chunks/chunk-RZOVDDCY.js";import"./chunks/chunk-BGB2SUGJ.js";var e=!1;function s(){return e}function n(i){e=!0,self.onmessage=t=>{r(o=>i(o,t.data))}}self.onmessage=()=>{s()||r(()=>({}))};export{n as initialize};
+import{a as r}from"./chunks/chunk-HRDKYQPW.js";import"./chunks/chunk-BKZH7C62.js";var e=!1;function s(){return e}function n(i){e=!0,self.onmessage=t=>{r(o=>i(o,t.data))}}self.onmessage=()=>{s()||r(()=>({}))};export{n as initialize};
 /*! Bundled license information:
 
 monaco-editor/esm/vs/editor/editor.worker.js:

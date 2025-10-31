@@ -47,6 +47,7 @@
                                       Language="@_selectedLanguage"
                                       Theme="@_selectedTheme"
                                       WordWrap="_wordWrap"
+                                      ModelType="_modelType"
                                       Height="450px"
                                       Class="d-flex flex-column"
                                       EditorClass="rounded border" />
@@ -76,11 +77,12 @@
 </div>
 
 @code {
-    private string _content = "@using MyRazorNamespace\n<h1>Welcome to the MonacoHtmlEditor</h1>\n<p class=\"lead\">You can edit HTML, Razor, JSON, CSS, and more.</p>\n<ul>\n    <li>Supports Razor syntax highlighting via the HTML language service</li>\n    <li>Switch themes and languages on the fly</li>\n    <li>Two-way binding keeps your data model in sync</li>\n</ul>";
+    private string _content = "@* Try typing @Model. to see IntelliSense! *@\n<h1>Welcome @Model.Name</h1>\n<p class=\"lead\">Email: @Model.Email</p>\n<p>Member since: @Model.CreatedDate.ToString(\"MMM dd, yyyy\")</p>\n@if (@Model.IsActive)\n{\n    <div class=\"alert alert-success\">Your account is active!</div>\n}\nelse\n{\n    <div class=\"alert alert-warning\">Your account is inactive.</div>\n}";
 
     private string _selectedLanguage = "razor";
     private string _selectedTheme = "vs";
     private bool _wordWrap = true;
+    private Type _modelType = typeof(SampleUserModel);
 
     private readonly (string Label, string Value)[] _languageOptions = new[]
     {
@@ -90,5 +92,33 @@
         ("JSON", "json"),
         ("TypeScript / JavaScript", "typescript")
     };
+
+    // Sample model class for IntelliSense demo
+    public class SampleUserModel
+    {
+        [System.ComponentModel.Description("Unique identifier for the user")]
+        public int Id { get; set; }
+        
+        [System.ComponentModel.Description("Full name of the user")]
+        public string Name { get; set; } = string.Empty;
+        
+        [System.ComponentModel.Description("Email address for notifications and login")]
+        public string Email { get; set; } = string.Empty;
+        
+        [System.ComponentModel.Description("Date and time when the user account was created")]
+        public DateTime CreatedDate { get; set; }
+        
+        [System.ComponentModel.Description("Indicates whether the user account is currently active")]
+        public bool IsActive { get; set; }
+        
+        [System.ComponentModel.Description("Total number of times the user has logged in")]
+        public int LoginCount { get; set; }
+        
+        [System.ComponentModel.Description("URL to the user's profile image (optional)")]
+        public string? ProfileImageUrl { get; set; }
+        
+        [System.ComponentModel.Description("List of roles assigned to this user (e.g., Admin, User, Editor)")]
+        public List<string> Roles { get; set; } = new();
+    }
 }
 
