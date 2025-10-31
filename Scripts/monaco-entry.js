@@ -7,6 +7,7 @@ import 'monaco-editor/esm/vs/base/browser/ui/codicons/codicon/codicon.css';
 import 'monaco-editor/esm/vs/editor/contrib/wordOperations/browser/wordOperations';
 import 'monaco-editor/esm/vs/editor/contrib/find/browser/findController';
 import 'monaco-editor/esm/vs/editor/contrib/multicursor/browser/multicursor';
+import 'monaco-editor/esm/vs/editor/contrib/linesOperations/browser/linesOperations';
 
 // Import language contributions
 import 'monaco-editor/esm/vs/basic-languages/html/html.contribution';

@@ -118,7 +118,6 @@ export async function initialize(editorId, element, options, dotNetRef, initialV
     };
 
     const editor = monaco.editor.create(container, editorOptions);
-    
     const subscription = editor.onDidChangeModelContent(() => scheduleValueDispatch(editorId, dotNetRef));
     const resizeObserver = new ResizeObserver(() => editor.layout());
     resizeObserver.observe(element);
